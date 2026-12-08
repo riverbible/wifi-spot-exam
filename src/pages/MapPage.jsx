@@ -4,6 +4,7 @@ import wifiData from '../assets/wifi.json'
 import parkingLotData from '../assets/parkingLot.json'
 
 const MapPage = () => {
+  const [input, setInput] = useState('')
   const [q, setQ] = useState('')
 
   // 1. 한글 키를 영어 변수명으로 변환하여 정리 (최초 1회만 실행)
@@ -36,6 +37,11 @@ const MapPage = () => {
       .slice(0, 50);
   }, [q, parkingList]);
 
+  const onClickSearch = () => {
+    setQ(input)
+    setInput('')
+  }
+
   return (
     <div className='grid gap-4 lg:h-[calc(100vh-2rem)] lg:grid-cols-[360px_minmax(0,1fr)]'>
       <section className='flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm'>
@@ -63,12 +69,17 @@ const MapPage = () => {
         <div className='flex gap-2 border-b border-slate-100 px-5 py-3'>
           <input
             type="text"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
+            value={input}
+            onKeyDown={(e) => e.key === 'Enter' && onClickSearch()}
+            onChange={(e) => {
+              setInput(e.target.value)
+              setQ(e.target.value)     // 칠 때마다 바로 검색
+            }}
             placeholder='주차장명이나 주소를 검색하세요'
             className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"
           />
-          <button className="shrink-0 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700">
+          <button className="shrink-0 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
+            onClick={onClickSearch}>
             검색
           </button>
         </div>

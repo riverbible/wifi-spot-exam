@@ -5,35 +5,45 @@ const Header = () => {
   const linkBase = "flex flex-1 flex-col items-center gap-1 rounded-xl py-2 text-[11px] font-medium transition lg:flex-none lg:py-3";
   const linkActive = "bg-blue-50 text-blue-600";
   const linkIdle = "text-slate-400 hover:bg-slate-100 hover:text-slate-700";
+
   return (
     <header className='fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:border-r lg:border-t-0'>
       <div className='flex h-full items-center px-2 lg:flex-col lg:items-stretch lg:px-3 lg:py-5'>
+        {/* 로고 영역: 주차장 P 심볼로 변경 */}
         <NavLink to={'/map'} className={'mb-8 hidden flex-col items-center gap-1 lg:flex'}>
           <div className='flex h-11 w-11 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm'>
-            <svg viewBox="0 0 24 24" className='h-5 w-5' fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-              <path d="M2 8.5a15 15 0 0 1 20 0" />
-              <path d="M5.5 12.5a10 10 0 0 1 13 0" />
-              <path d="M9 16.3a5 5 0 0 1 6 0" />
-              <circle cx="12" cy="20" r="1" fill="currentColor" />
+            <svg viewBox="0 0 24 24" className='h-6 w-6' fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="4" />
+              <path d="M9 17V7h4a3 3 0 0 1 0 6H9" />
             </svg>
           </div>
-          <div className='text-xs font-bold tracking-tight'>Wifi Spot</div>
+          <div className='text-xs font-bold tracking-tight'>Parking Spot</div>
         </NavLink>
+
+        {/* 내비게이션 메뉴 */}
         <nav className='flex w-full gap-1 lg:flex-col lg:gap-2'>
-          <NavLink to={'/map'}
-            className={({ isActive }) => `${linkBase} ${isActive ? linkActive : linkIdle}`}>
-            <span className='text-xl leading-none'>🗺️</span>
-            Map
+          <NavLink
+            to={'/map'}
+            className={({ isActive }) => `${linkBase} ${isActive ? linkActive : linkIdle}`}
+          >
+            <span className='text-xl leading-none'>🅿️</span>
+            주차장 찾기
           </NavLink>
-          <NavLink to={'/favorites'}
-            className={({ isActive }) => `${linkBase} ${isActive ? linkActive : linkIdle}`}>
-            <span className='text-xl leading-none'>❤️</span>
-            Favorites
+
+          <NavLink
+            to={'/favorites'}
+            className={({ isActive }) => `${linkBase} ${isActive ? linkActive : linkIdle}`}
+          >
+            <span className='text-xl leading-none'>⭐</span>
+            즐겨찾기
           </NavLink>
-          <NavLink to={'/about'}
-            className={({ isActive }) => `${linkBase} ${isActive ? linkActive : linkIdle}`}>
+
+          <NavLink
+            to={'/about'}
+            className={({ isActive }) => `${linkBase} ${isActive ? linkActive : linkIdle}`}
+          >
             <span className='text-xl leading-none'>ℹ️</span>
-            About
+            이용안내
           </NavLink>
         </nav>
       </div>
