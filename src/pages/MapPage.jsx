@@ -1,40 +1,48 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { useLocation } from 'react-router-dom' // 1. useLocation 추가
+import { useLocation } from 'react-router-dom'
 import MapView from '../components/MapView'
 import parkingLotData from '../assets/parkingLot.json'
+import { useFavoritesContext } from '../contexts/FavoritesContext' // 1. Context 불러오기
 
 const MapPage = () => {
-  const { state } = useLocation() // 2. 라우터 state 꺼내기
+  const { state } = useLocation()
+  const { toggle, isFavorite } = useFavoritesContext() // 2. toggle, isFavorite 꺼내기
+
   const [input, setInput] = useState('')
   const [q, setQ] = useState('')
   const [selectedSpot, setSelectedSpot] = useState(null)
 
-  // 한글 키를 영어 변수명으로 변환하여 정리
   const parkingList = useMemo(() => {
     const rawRecords = parkingLotData.records || []
+    const seen = new Set()
 
-    return rawRecords.map((item, idx) => ({
-      id: item.주차장관리번호 || idx,
-      name: item.주차장명 || '이름 없음',
-      address: item.소재지도로명주소 || item.소재지지번주소 || '',
-      category: item.주차장구분 || '', // 공영 / 민영
-      type: item.주차장유형 || '',     // 노외 / 노상
-      feeType: item.요금정보 || '',    // 유료 / 무료
-      capacity: item.주차구획수 || '',
-      phone: item.전화번호 || '',
-      lat: Number(item.위도),
-      lng: Number(item.경도),
-    }))
+    return rawRecords
+      .map((item, idx) => ({
+        id: item.주차장관리번호 || idx,
+        name: item.주차장명 || '이름 없음',
+        address: item.소재지도로명주소 || item.소재지지번주소 || '',
+        category: item.주차장구분 || '',
+        type: item.주차장유형 || '',
+        feeType: item.요금정보 || '',
+        capacity: item.주차구획수 || '',
+        phone: item.전화번호 || '',
+        lat: Number(item.위도),
+        lng: Number(item.경도),
+      }))
+      .filter((item) => {
+        const uniqueKey = `${item.name.trim()}_${item.address.trim()}`
+        if (seen.has(uniqueKey)) return false
+        seen.add(uniqueKey)
+        return true
+      })
   }, [])
 
-  // 다른 페이지(예: 즐겨찾기)에서 선택된 주차장을 넘겨받았을 때 처리
   useEffect(() => {
     if (state?.selectedSpot) {
-      setSelectedSpot(state.selectedSpot) // 3. selectedSpot(...) -> setSelectedSpot(...) 수정
+      setSelectedSpot(state.selectedSpot)
     }
   }, [state?.selectedSpot])
 
-  // 검색 필터링
   const filtered = useMemo(() => {
     const keyword = q.trim().toLowerCase()
     if (!keyword) return parkingList.slice(0, 50)
@@ -46,12 +54,11 @@ const MapPage = () => {
       .slice(0, 50)
   }, [q, parkingList])
 
-  // 4. return 추가 및 콤마(,)로 두 객체 비교하도록 수정
   const isSameSpot = (a, b) => {
+    if (!a || !b) return false
     return (
-      a?.name === b?.name &&
-      a?.lat === b?.lat &&
-      a?.lng === b?.lng
+      a.id === b.id ||
+      (a.name === b.name && a.lat === b.lat && a.lng === b.lng)
     )
   }
 
@@ -114,16 +121,17 @@ const MapPage = () => {
         </div>
 
         <ul className="max-h-[60vh] flex-1 space-y-2 overflow-auto p-3 lg:max-h-none">
-          {filtered.map((item, idx) => (
+          {filtered.map((item) => (
             <li
               onClick={() => setSelectedSpot(item)}
               key={item.id}
-              className={`cursor-pointer rounded-xl border p-3 transition ${selectedSpot?.id === item.id
+              // 3. flex items-start justify-between gap-2 추가하여 좌우 정렬
+              className={`flex cursor-pointer items-start justify-between gap-2 rounded-xl border p-3 transition ${selectedSpot?.id === item.id
                   ? 'border-blue-500 bg-blue-50/60 ring-2 ring-blue-500/20'
                   : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'
                 }`}
             >
-              <div className='min-w-0'>
+              <div className='min-w-0 flex-1'>
                 <div className='truncate text-sm font-semibold'>
                   {item.name}
                 </div>
@@ -153,7 +161,22 @@ const MapPage = () => {
                   )}
                 </div>
               </div>
-              <span className='text-xs text-slate-400'>0.{idx}km</span>
+
+              {/* 4. 즐겨찾기 버튼 추가 */}
+              <span
+                onClick={(e) => {
+                  e.stopPropagation()
+                  toggle(item)
+                }}
+                className={`flex h-8 w-8 shrink-0 cursor-pointer select-none items-center justify-center rounded-full text-lg transition hover:bg-rose-50 ${isFavorite(item)
+                    ? 'text-rose-500'
+                    : 'text-slate-300 hover:text-rose-400'
+                  }`}
+                role="button"
+                aria-label={isFavorite(item) ? '즐겨찾기 해제' : '즐겨찾기 추가'}
+              >
+                {isFavorite(item) ? '❤' : '♡'}
+              </span>
             </li>
           ))}
         </ul>

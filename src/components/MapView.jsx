@@ -26,7 +26,7 @@ const MapView = ({ selectedSpot, spots = [] }) => {
   }, [ready])
 
   useEffect(() => {
-    if (!ready || !mapRef.current || mapInstanceRef.current) return
+    if (!ready || !mapInstanceRef.current || !window.kakao?.maps?.LatLng) return
 
     const map = mapInstanceRef.current
 
@@ -54,7 +54,7 @@ const MapView = ({ selectedSpot, spots = [] }) => {
         }
       })
     })
-  }, [])
+  }, [ready, spots])
 
   useEffect(() => {
     if (!ready || !selectedSpot || !window.kakao?.maps || !mapInstanceRef.current) return
@@ -82,12 +82,27 @@ const MapView = ({ selectedSpot, spots = [] }) => {
           </div>
         `
       )
+      infoRef.current.open(map, marker)
     }
   }, [ready, selectedSpot])
 
   return (
     <div className='relative h-full w-full'>
       <div ref={mapRef} className='h-full w-full' />
+      {!ready && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-slate-50 p-6 text-center">
+          <div className="text-sm font-semibold text-slate-700">
+            {error ? '지도를 불러오지 못했어요' : '지도를 불러오는 중....'}
+          </div>
+          {error && (
+            <p className="max-w-xs text-xs leading-relaxed text-slate-500">
+              {error.message} <br />
+              .env 키 이름과 카카오 개발자 콘솔 도메인 localhost:5173
+              카카오 맵 사용설정을 확인해 보세요
+            </p>
+          )}
+        </div>
+      )}
     </div>
   )
 }
