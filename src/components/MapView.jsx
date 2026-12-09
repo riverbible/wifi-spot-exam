@@ -1,7 +1,24 @@
 import React, { useEffect, useRef } from 'react'
 import useKakaoLoader from '../hooks/useKakaoLoader'
+import { useFavoritesContext } from '../contexts/FavoritesContext'
+
+const makeInfoHtml = (spot, fav) => `
+  <div style="padding: 10px 12px; width: 220px; white-space: normal; word-break: keep-all; line-height: 1.4;">
+    <div style="font-weight: 600; font-size: 13px; color: #0f172a;">
+      <span style="color: ${fav ? '#f43f5e' : '#94a3b8'};">${fav ? '❤' : '♡'}</span>
+      ${spot.name}
+    </div>
+    <div style="font-size: 11px; color: #64748b; margin-top: 4px;">
+      ${spot.address || '-'}
+    </div>
+    <div style="font-size: 11px; color: #64748b; margin-top: 2px;">
+      ${spot.phone || '-'}
+    </div>
+  </div>
+`
 
 const MapView = ({ selectedSpot, spots = [] }) => {
+  const { isFavorite } = useFavoritesContext()
   const mapRef = useRef(null)
   const mapInstanceRef = useRef(null)
   const markersRef = useRef([])
@@ -34,7 +51,7 @@ const MapView = ({ selectedSpot, spots = [] }) => {
     markersRef.current = []
 
     spots.forEach((spot) => {
-      if (!spot.lat || !spot.lng) return;
+      if (!spot.lat || !spot.lng) return
       const position = new window.kakao.maps.LatLng(Number(spot.lat), Number(spot.lng))
       const marker = new window.kakao.maps.Marker({ position, map })
 
@@ -42,19 +59,12 @@ const MapView = ({ selectedSpot, spots = [] }) => {
       markersRef.current.push(marker)
       window.kakao.maps.event.addListener(marker, 'click', () => {
         if (infoRef.current) {
-          infoRef.current.setContent(
-            `<div class="p-2 min-w-[160px]">
-              <div class="font-semibold text-sm">${spot.name}</div>
-              <div class="text-xs text-slate-500 mt-1">${spot.address || '-'}</div>
-              <div class="text-xs text-slate-500">${spot.phone || '-'}</div>
-            </div>
-            `
-          )
+          infoRef.current.setContent(makeInfoHtml(spot, isFavorite(spot)))
           infoRef.current.open(map, marker)
         }
       })
     })
-  }, [ready, spots])
+  }, [ready, spots, isFavorite])
 
   useEffect(() => {
     if (!ready || !selectedSpot || !window.kakao?.maps || !mapInstanceRef.current) return
@@ -69,22 +79,14 @@ const MapView = ({ selectedSpot, spots = [] }) => {
     map.setLevel(3)
 
     const marker = markersRef.current.find(
-      (m) => m.spot?.name == selectedSpot.name
+      (m) => m.spot?.id === selectedSpot.id || m.spot?.name === selectedSpot.name
     )
 
     if (marker && infoRef.current) {
-      infoRef.current.setContent(
-        `
-          <div class="p-2 min-w-[160px]">
-            <div class="font-semibold text-sm">${selectedSpot.name}</div>
-            <div class="text-xs text-slate-500 mt-1">${selectedSpot.address || '-'}</div>
-            <div class="text-xs text-slate-500">${selectedSpot.phone || '-'}</div>
-          </div>
-        `
-      )
+      infoRef.current.setContent(makeInfoHtml(selectedSpot, isFavorite(selectedSpot)))
       infoRef.current.open(map, marker)
     }
-  }, [ready, selectedSpot])
+  }, [ready, selectedSpot, isFavorite])
 
   return (
     <div className='relative h-full w-full'>
