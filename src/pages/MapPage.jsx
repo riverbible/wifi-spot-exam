@@ -1,15 +1,17 @@
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
+import { useLocation } from 'react-router-dom' // 1. useLocation 추가
 import MapView from '../components/MapView'
-import wifiData from '../assets/wifi.json'
 import parkingLotData from '../assets/parkingLot.json'
 
 const MapPage = () => {
+  const { state } = useLocation() // 2. 라우터 state 꺼내기
   const [input, setInput] = useState('')
   const [q, setQ] = useState('')
+  const [selectedSpot, setSelectedSpot] = useState(null)
 
-  // 1. 한글 키를 영어 변수명으로 변환하여 정리 (최초 1회만 실행)
+  // 한글 키를 영어 변수명으로 변환하여 정리
   const parkingList = useMemo(() => {
-    const rawRecords = parkingLotData.records || [];
+    const rawRecords = parkingLotData.records || []
 
     return rawRecords.map((item, idx) => ({
       id: item.주차장관리번호 || idx,
@@ -20,22 +22,47 @@ const MapPage = () => {
       feeType: item.요금정보 || '',    // 유료 / 무료
       capacity: item.주차구획수 || '',
       phone: item.전화번호 || '',
-      lat: Number(item.위도),          // 지도 연동을 위해 숫자로 변환
+      lat: Number(item.위도),
       lng: Number(item.경도),
-    }));
-  }, []);
+    }))
+  }, [])
 
-  // 2. 영어 속성명(name, address)으로 깔끔하게 검색 필터링
+  // 다른 페이지(예: 즐겨찾기)에서 선택된 주차장을 넘겨받았을 때 처리
+  useEffect(() => {
+    if (state?.selectedSpot) {
+      setSelectedSpot(state.selectedSpot) // 3. selectedSpot(...) -> setSelectedSpot(...) 수정
+    }
+  }, [state?.selectedSpot])
+
+  // 검색 필터링
   const filtered = useMemo(() => {
-    const keyword = q.trim().toLowerCase();
-    if (!keyword) return parkingList.slice(0, 50);
+    const keyword = q.trim().toLowerCase()
+    if (!keyword) return parkingList.slice(0, 50)
 
     return parkingList
       .filter((item) =>
         `${item.name} ${item.address}`.toLowerCase().includes(keyword)
       )
-      .slice(0, 50);
-  }, [q, parkingList]);
+      .slice(0, 50)
+  }, [q, parkingList])
+
+  // 4. return 추가 및 콤마(,)로 두 객체 비교하도록 수정
+  const isSameSpot = (a, b) => {
+    return (
+      a?.name === b?.name &&
+      a?.lat === b?.lat &&
+      a?.lng === b?.lng
+    )
+  }
+
+  const spotsToShow = useMemo(() => {
+    if (!selectedSpot) return filtered
+
+    if (filtered.some((f) => isSameSpot(f, selectedSpot))) {
+      return filtered
+    }
+    return [selectedSpot, ...filtered]
+  }, [filtered, selectedSpot])
 
   const onClickSearch = () => {
     setQ(input)
@@ -50,7 +77,7 @@ const MapPage = () => {
           <p className='text-xs text-slate-500'>마커나 목록을 누르면 위치를 보여줘요</p>
         </div>
         <div className='grid h-[45vh] place-items-center bg-slate-50 lg:h-auto lg:flex-1'>
-          <MapView />
+          <MapView selectedSpot={selectedSpot} spots={spotsToShow} />
         </div>
       </section>
 
@@ -73,23 +100,28 @@ const MapPage = () => {
             onKeyDown={(e) => e.key === 'Enter' && onClickSearch()}
             onChange={(e) => {
               setInput(e.target.value)
-              setQ(e.target.value)     // 칠 때마다 바로 검색
+              setQ(e.target.value)
             }}
             placeholder='주차장명이나 주소를 검색하세요'
             className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"
           />
-          <button className="shrink-0 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
-            onClick={onClickSearch}>
+          <button
+            className="shrink-0 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
+            onClick={onClickSearch}
+          >
             검색
           </button>
         </div>
 
-        {/* 3. 렌더링 영역도 영어 변수명으로 통일 */}
         <ul className="max-h-[60vh] flex-1 space-y-2 overflow-auto p-3 lg:max-h-none">
           {filtered.map((item, idx) => (
             <li
+              onClick={() => setSelectedSpot(item)}
               key={item.id}
-              className='cursor-pointer rounded-xl border border-slate-200 p-3 transition hover:border-slate-300 hover:bg-slate-50'
+              className={`cursor-pointer rounded-xl border p-3 transition ${selectedSpot?.id === item.id
+                  ? 'border-blue-500 bg-blue-50/60 ring-2 ring-blue-500/20'
+                  : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                }`}
             >
               <div className='min-w-0'>
                 <div className='truncate text-sm font-semibold'>
