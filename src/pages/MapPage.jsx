@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import MapView from '../components/MapView'
+import MapView, { getDirectionUrl } from '../components/MapView'
 import parkingLotData from '../assets/parkingLot.json'
 import { useFavoritesContext } from '../contexts/FavoritesContext' // 1. Context 불러오기
 
@@ -177,6 +177,9 @@ const MapPage = () => {
               >
                 {isFavorite(item) ? '❤' : '♡'}
               </span>
+              <a href={getDirectionUrl(item)} target="_blank" rel="noreferror" class="mt-2 inline-block rounded bg-yellow-300 px-2 py-0.5 text-xs font-semibold text-slate-900">
+                길찾기
+              </a>
             </li>
           ))}
         </ul>
