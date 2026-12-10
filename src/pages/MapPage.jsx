@@ -12,6 +12,10 @@ const MapPage = () => {
   const [q, setQ] = useState('')
   const [selectedSpot, setSelectedSpot] = useState(null)
 
+  useEffect(() => {
+    document.title = '주차장 찾기 | Parking Spot'
+  }, [])
+
   const parkingList = useMemo(() => {
     const rawRecords = parkingLotData.records || []
     const seen = new Set()
@@ -127,8 +131,8 @@ const MapPage = () => {
               key={item.id}
               // 3. flex items-start justify-between gap-2 추가하여 좌우 정렬
               className={`flex cursor-pointer items-start justify-between gap-2 rounded-xl border p-3 transition ${selectedSpot?.id === item.id
-                  ? 'border-blue-500 bg-blue-50/60 ring-2 ring-blue-500/20'
-                  : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+                ? 'border-blue-500 bg-blue-50/60 ring-2 ring-blue-500/20'
+                : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'
                 }`}
             >
               <div className='min-w-0 flex-1'>
@@ -169,8 +173,8 @@ const MapPage = () => {
                   toggle(item)
                 }}
                 className={`flex h-8 w-8 shrink-0 cursor-pointer select-none items-center justify-center rounded-full text-lg transition hover:bg-rose-50 ${isFavorite(item)
-                    ? 'text-rose-500'
-                    : 'text-slate-300 hover:text-rose-400'
+                  ? 'text-rose-500'
+                  : 'text-slate-300 hover:text-rose-400'
                   }`}
                 role="button"
                 aria-label={isFavorite(item) ? '즐겨찾기 해제' : '즐겨찾기 추가'}

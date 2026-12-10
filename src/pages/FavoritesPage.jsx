@@ -1,9 +1,13 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { useFavoritesContext } from '../contexts/FavoritesContext'
 import { Link } from 'react-router-dom'
 
 const FavoritesPage = () => {
   const { favorites, remove } = useFavoritesContext()
+
+  useEffect(() => {
+    document.title = '즐겨찾기 | Parking Spot'
+  }, [])
 
   return (
     <div className='mx-auto max-w-4xl px-4 py-6 lg:py-8'>

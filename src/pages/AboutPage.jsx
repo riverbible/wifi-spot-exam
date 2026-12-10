@@ -1,6 +1,10 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 
 const AboutPage = () => {
+  useEffect(() => {
+    document.title = '이용안내 | Parking Spot'
+  }, [])
+
   return (
     <div className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
       <h1 className="text-xl font-bold text-slate-900">About</h1>
